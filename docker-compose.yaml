@@ -1,0 +1,34 @@
+services:
+    sftpgo:
+        image: drakkan/sftpgo:latest
+        container_name: sftpgo
+        ports:
+            - "2022:2022" # SFTP
+            - "2121:2121" # FTP (раскомментируйте, если нужен)
+        environment:
+            - SFTPGO_DEFAULT_ADMIN_USERNAME=admin
+            - SFTPGO_DEFAULT_ADMIN_PASSWORD=CYskbLKyvKqEyDMgGKb5
+            - SFTPGO_TEMP_PATH=/tmp/sftpgo_temp
+        volumes:
+            - /mnt/hdd/sftpgo_data:/var/lib/sftpgo # База данных, конфигурация, внутренние файлы
+            - /mnt/hdd/sftpgo_users:/srv/sftpgo/data # Файлы пользователей
+            - /mnt/hdd/sftpgo_backups:/srv/sftpgo/backups # Резервные копии
+            - sftpgo_temp:/tmp/sftpgo_temp
+        restart: unless-stopped
+        networks:
+            - caddy_net
+            - caddy_net_overlay
+
+volumes:
+    sftpgo_temp:
+        driver: local
+        driver_opts:
+            type: tmpfs
+            device: tmpfs
+            o: "size=2G"
+
+networks:
+    caddy_net:
+        external: true
+    caddy_net_overlay:
+        external: true
